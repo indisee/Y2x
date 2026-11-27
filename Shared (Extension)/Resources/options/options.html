@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Y2x — Exclusions</title>
+    <link rel="stylesheet" href="../lib/ui.css">
+    <link rel="stylesheet" href="options.css">
+    <script src="../lib/config.js" defer></script>
+    <script src="../lib/rules.js" defer></script>
+    <script src="../lib/rule-list.js" defer></script>
+    <script src="options.js" defer></script>
+</head>
+<body>
+    <main>
+        <h1>Y2x exclusions</h1>
+        <p class="muted" id="intro"></p>
+
+        <form id="add-form" autocomplete="off">
+            <select id="add-type" aria-label="Rule type">
+                <option value="domain">Site</option>
+                <option value="page">Page</option>
+            </select>
+            <input id="add-value" type="text" placeholder="youtube.com" aria-label="Site or page address" required>
+            <button type="submit">Add</button>
+        </form>
+        <p id="add-error" class="error" hidden></p>
+
+        <h2>Excluded <span id="count"></span></h2>
+        <div id="rules"></div>
+
+        <footer class="signature">S.M.</footer>
+    </main>
+</body>
+</html>

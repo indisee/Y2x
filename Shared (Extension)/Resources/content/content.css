@@ -1,0 +1,44 @@
+.video-speed-controller {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2147483647;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 8px;
+  border-radius: 6px;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+  max-width: fit-content;
+  max-height: fit-content;
+  opacity: 0.3;
+  transition: opacity 0.3s ease;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+.video-speed-controller:hover {
+  opacity: 1;
+}
+
+.video-speed-controller button {
+  all: unset;
+  background: #444;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #fff;
+  pointer-events: auto;
+}
+
+.video-speed-controller button.half-height {
+  padding: 4px 6px;
+  font-size: 8px;
+  align-self: flex-start;
+}
+
+.video-speed-controller button.active {
+  background: #0aa;
+} 

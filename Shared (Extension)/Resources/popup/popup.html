@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../lib/ui.css">
+    <link rel="stylesheet" href="popup.css">
+    <script src="../lib/config.js" defer></script>
+    <script src="../lib/rules.js" defer></script>
+    <script src="popup.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Y2x</h1>
+        <span class="muted" id="default-speed"></span>
+    </header>
+
+    <section id="current">
+        <div class="section-head">
+            <h2>This page</h2>
+            <span id="excluded-mark" class="excluded-mark" hidden>Excluded</span>
+        </div>
+        <p id="status" class="status"></p>
+        <div id="toggles" hidden>
+            <label class="toggle">
+                <input type="checkbox" id="exclude-domain">
+                <span>No auto speed on <strong id="domain-name"></strong></span>
+            </label>
+            <label class="toggle">
+                <input type="checkbox" id="exclude-page">
+                <span>No auto speed on this page only</span>
+            </label>
+        </div>
+    </section>
+
+    <footer class="popup-footer">
+        <button type="button" class="link" id="manage">All exclusions…</button>
+        <span class="signature">S.M.</span>
+    </footer>
+</body>
+</html>

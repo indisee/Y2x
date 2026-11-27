@@ -1,0 +1,75 @@
+body {
+    width: 300px;
+    padding: 12px;
+}
+
+header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+header h1 {
+    font-size: 15px;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.excluded-mark {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--warn);
+    background: var(--warn-bg);
+}
+
+.status {
+    margin: 6px 0 8px;
+}
+
+.status.off {
+    color: var(--muted);
+}
+
+.toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 4px 0;
+    cursor: pointer;
+}
+
+.toggle input {
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+}
+
+/* Keep the focus ring for keyboard users only, not for clicks or the popup's initial focus. */
+.toggle input:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.toggle strong {
+    word-break: break-all;
+}
+
+.popup-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+}
+
+.popup-footer .signature {
+    margin: 0;
+}

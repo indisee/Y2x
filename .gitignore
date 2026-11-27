@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Xcode per-user state (contains the local username)
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+DerivedData/
+
+# Build output from scripts/build.sh
+build/
+
+# Personal signing values (team ID, bundle ID prefix)
+Config/Signing.local.xcconfig
+
+# Local test media — use your own video (see README)
+Test/*.mov
+Test/*.mp4
+Test/*.webm
+
+# Packaged artifacts from scripts/package.sh
+dist/

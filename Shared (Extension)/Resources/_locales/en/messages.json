@@ -1,0 +1,10 @@
+{
+    "extension_name": {
+        "message": "Y2x",
+        "description": "The display name for the extension."
+    },
+    "extension_description": {
+        "message": "Adds speed buttons to every video and starts videos at 1.5x, except on sites and pages you exclude.",
+        "description": "Description of what the extension does."
+    }
+}

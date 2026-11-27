@@ -1,0 +1,12 @@
+// Signing and bundle IDs shared by all targets (attached at the project level).
+//
+// Personal values — your Apple team ID and bundle ID prefix — do NOT belong here.
+// Put them in Config/Signing.local.xcconfig (git-ignored); see Signing.local.xcconfig.example.
+
+// Empty team = no team: scripts/build.sh then signs ad-hoc ("Sign to Run Locally").
+DEVELOPMENT_TEAM =
+
+// App: $(Y2X_BUNDLE_ID_PREFIX).Y2x, extension: $(Y2X_BUNDLE_ID_PREFIX).Y2x.Extension
+Y2X_BUNDLE_ID_PREFIX = com.example
+
+#include? "Signing.local.xcconfig"
