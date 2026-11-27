@@ -38,3 +38,7 @@ The toolbar popup covers everyday use. The settings page (popup â†’ **Settingsâ€
 ## Development
 
 Building from source, signing, packaging, icons and how the code works: **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
+
+## License
+
+[MIT](LICENSE)
