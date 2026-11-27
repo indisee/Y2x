@@ -1,7 +1,8 @@
 # Development
 
-Technical details for building, packaging and changing Y2x. For the short version, see the [README](../README.md).
+Technical details for building, packaging and changing Y2x. For what Y2x does and how to install it, see the [README](../README.md).
 
+- [Quick start](#quick-start)
 - [Requirements](#requirements)
 - [Signing setup](#signing-setup)
 - [Building](#building)
@@ -16,6 +17,44 @@ Technical details for building, packaging and changing Y2x. For the short versio
 - [Adding files to the extension](#adding-files-to-the-extension)
 - [Icons](#icons)
 - [Limitations](#limitations)
+
+## Quick start
+
+One-time setup: copy the example signing config, then put your Apple team ID and bundle ID prefix in the copy (it's git-ignored; details in [Signing setup](#signing-setup)).
+
+```bash
+cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
+```
+
+Build the macOS app and launch it, so Safari picks up the extension:
+
+```bash
+scripts/build.sh mac --run
+```
+
+Package a ready-to-install zip into `dist/` (add `--public` for a GitHub release):
+
+```bash
+scripts/package.sh
+```
+
+Run checks (JS syntax, manifest files, personal-data leaks):
+
+```bash
+scripts/lint.sh
+```
+
+Build for the iOS Simulator:
+
+```bash
+scripts/build.sh ios
+```
+
+Delete build output:
+
+```bash
+scripts/build.sh clean
+```
 
 ## Requirements
 
@@ -108,7 +147,7 @@ Where the artifact runs:
 | Apple Development (`DEVELOPMENT_TEAM` set) | Your own Macs |
 | Ad-hoc (no team) | Any Mac, but only with Safari's "Allow unsigned extensions" on |
 
-The zip is not notarized, so Gatekeeper blocks it on other Macs. To open it anyway, right-click the app and choose Open, or run `xattr -dr com.apple.quarantine Y2x.app`. Proper distribution needs a Developer ID certificate and notarization, which the script does not do yet.
+The zip is not notarized, so Gatekeeper blocks it on other Macs. To open it anyway: System Settings → Privacy & Security → **Open Anyway** (on macOS 15 and later right-click → Open no longer bypasses this), or run `xattr -dr com.apple.quarantine Y2x.app`. Proper distribution needs a Developer ID certificate and notarization, which the script does not do yet.
 
 ## Checks
 

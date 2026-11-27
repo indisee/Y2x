@@ -1,9 +1,6 @@
-<img src="docs/icon.png" width="96" alt="Y2x icon" align="left">
-
-# Y2x
+<h1><img src="docs/icon.png" width="40" height="40" alt="" align="top"> Y2x</h1>
 
 A Safari extension for macOS and iOS. It adds speed buttons to every video and starts videos at your chosen speed (**1.5x** by default), except on sites and pages you exclude.
-<br clear="left">
 
 ![Y2x: speed buttons on a video and the toolbar popup](docs/screenshot.png)
 
@@ -18,22 +15,19 @@ A Safari extension for macOS and iOS. It adds speed buttons to every video and s
 
 ## Install
 
-Download the latest `Y2x-<version>-macOS.zip` from **[Releases](https://github.com/indisee/Y2x/releases/latest)**, then:
+1. Download `Y2x-<version>-macOS.zip` from **[Releases](https://github.com/indisee/Y2x/releases/latest)** and move **Y2x.app** to Applications.
+2. Open Y2x.app. If macOS says it can't verify the app, go to System Settings → Privacy & Security and click **Open Anyway**.
+3. In Safari, turn on **Develop → Developer Settings → Allow unsigned extensions**, then turn on **Y2x** in Safari → Settings → Extensions.
 
-1. Unzip it and move **Y2x.app** to `/Applications`.
-2. The app isn't notarized, so macOS blocks the first launch. Right-click **Y2x.app** → **Open**, or run:
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/Y2x.app
-   ```
-3. The release build is not signed with a developer certificate, so Safari needs unsigned extensions allowed:
-   Safari → Settings → Advanced → turn on **Show features for web developers**, then
-   Develop → Developer Settings → turn on **Allow unsigned extensions**.
-   Safari turns this off every time it quits, so turn it on again after restarting Safari.
-4. Open Y2x.app once, then in Safari → Settings → Extensions turn on **Y2x** and allow it on websites.
+<details>
+<summary>Why the extra steps, and how to check the download</summary>
 
-To check the download: `shasum -a 256 -c Y2x-<version>-macOS.zip.sha256`.
+The release build isn't signed with an Apple Developer ID or notarized, so macOS asks for confirmation on first launch, and Safari only loads it with unsigned extensions allowed. The **Develop** menu appears after Safari → Settings → Advanced → **Show features for web developers**. Safari turns "Allow unsigned extensions" off each time it quits, so you'll need to turn it on again after restarting Safari.
 
-To avoid the unsigned-extension step, build it yourself with your own Apple developer account (see below).
+If you have an Apple developer account, building Y2x yourself avoids all of this — see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+Check the download: `shasum -a 256 -c Y2x-<version>-macOS.zip.sha256`.
+</details>
 
 ## Settings
 
@@ -41,42 +35,6 @@ The toolbar popup covers everyday use. The settings page (popup → **Settings�
 
 ![Y2x settings page](docs/settings.png)
 
-## Building from source
+## Development
 
-One-time setup: copy the example signing config, then put your Apple team ID and bundle ID prefix in the copy. The copy is git-ignored.
-
-```bash
-cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
-```
-
-Build the macOS app and launch it, so Safari picks up the extension:
-
-```bash
-scripts/build.sh mac --run
-```
-
-Package a ready-to-install zip into `dist/`:
-
-```bash
-scripts/package.sh
-```
-
-Run checks (JS syntax, manifest files, personal-data leaks):
-
-```bash
-scripts/lint.sh
-```
-
-Build for the iOS Simulator:
-
-```bash
-scripts/build.sh ios
-```
-
-Delete build output:
-
-```bash
-scripts/build.sh clean
-```
-
-Signing, building without a developer account, packaging, testing and how the code is organized are covered in **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
+Building from source, signing, packaging, icons and how the code works: **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
