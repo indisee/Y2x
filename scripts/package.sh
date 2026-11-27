@@ -3,6 +3,9 @@
 #
 #   scripts/package.sh            → dist/Y2x-<version>-macOS.zip (+ .sha256)
 #   scripts/package.sh --reveal   …and show it in Finder
+#   scripts/package.sh --public   build for a public release: ad-hoc signed, public bundle ID
+#                                 (io.github.indisee.Y2x, or $Y2X_PUBLIC_BUNDLE_PREFIX), and
+#                                 fail if the app contains your team ID, bundle prefix or home path
 #
 # The version comes from manifest.json. Signing comes from Config/Signing.local.xcconfig:
 #   with a team ID  → signed with your Apple Development certificate (runs on your Macs)
@@ -15,10 +18,12 @@ DIST="$ROOT/dist"
 APP="$ROOT/build/Build/Products/Release/Y2x.app"
 
 reveal=false
+public=false
 for arg in "$@"; do
     case "$arg" in
         --reveal) reveal=true ;;
-        -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --public) public=true ;;
+        -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
         *) echo "Unknown argument: $arg" >&2; exit 1 ;;
     esac
 done
@@ -28,7 +33,12 @@ version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["vers
 
 # Clean Release build so nothing stale ends up in the artifact.
 rm -rf "$ROOT/build/Build/Products/Release"
-"$ROOT/scripts/build.sh" mac release
+if $public; then
+    Y2X_ADHOC=1 Y2X_BUNDLE_ID_PREFIX="${Y2X_PUBLIC_BUNDLE_PREFIX:-io.github.indisee}" \
+        "$ROOT/scripts/build.sh" mac release
+else
+    "$ROOT/scripts/build.sh" mac release
+fi
 
 [[ -d "$APP" ]] || { echo "✗ Build output not found: $APP" >&2; exit 1; }
 
@@ -40,6 +50,22 @@ app_version="$(defaults read "$APP/Contents/Info" CFBundleShortVersionString)"
 
 appex="$APP/Contents/PlugIns/Y2x Extension.appex"
 [[ -f "$appex/Contents/Resources/manifest.json" ]] || { echo "✗ Extension resources missing in the app" >&2; exit 1; }
+
+# A public build must not carry anything personal: team ID, bundle prefix, home folder path.
+if $public; then
+    secrets=("$HOME/")
+    local_cfg="$ROOT/Config/Signing.local.xcconfig"
+    if [[ -f "$local_cfg" ]]; then
+        while IFS= read -r v; do [[ -n "$v" ]] && secrets+=("$v"); done < <(
+            sed -nE 's/^[[:space:]]*(DEVELOPMENT_TEAM|Y2X_BUNDLE_ID_PREFIX)[[:space:]]*=[[:space:]]*([^[:space:]]+).*/\2/p' "$local_cfg")
+    fi
+    for secret in "${secrets[@]}"; do
+        if grep -rqaF -- "$secret" "$APP"; then
+            echo "✗ Public build contains a personal value (from Signing.local.xcconfig or \$HOME)" >&2
+            exit 1
+        fi
+    done
+fi
 
 team="$(codesign -dv "$APP" 2>&1 | sed -n 's/^TeamIdentifier=//p')"
 if [[ -z "$team" || "$team" == "not set" ]]; then

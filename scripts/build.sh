@@ -44,6 +44,8 @@ if [[ -f "$ROOT/Config/Signing.local.xcconfig" ]]; then
     team="$(sed -nE 's/^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*([^[:space:]]+).*/\1/p' \
         "$ROOT/Config/Signing.local.xcconfig" | tail -1)"
 fi
+# Y2X_ADHOC=1 ignores the local team (used by `package.sh --public`).
+[[ "${Y2X_ADHOC:-0}" == "1" ]] && team=""
 
 # manifest.json is the single source of the version; the app gets the same one.
 version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
@@ -51,6 +53,10 @@ version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["vers
 
 args=(-project "$PROJECT" -configuration "$config" -derivedDataPath "$BUILD_DIR" -quiet
       MARKETING_VERSION="$version")
+# Release: strip debug symbols, whose object-file paths would otherwise point into the local home folder.
+[[ "$config" == "Release" ]] && args+=(DEPLOYMENT_POSTPROCESSING=YES STRIP_INSTALLED_PRODUCT=YES)
+# Y2X_BUNDLE_ID_PREFIX in the environment overrides the xcconfig value.
+[[ -n "${Y2X_BUNDLE_ID_PREFIX:-}" ]] && args+=(Y2X_BUNDLE_ID_PREFIX="$Y2X_BUNDLE_ID_PREFIX")
 
 case "$platform" in
     mac)

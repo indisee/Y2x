@@ -76,7 +76,7 @@ If `DEVELOPMENT_TEAM` is empty, or `Signing.local.xcconfig` does not exist, `bui
 ## Packaging
 
 ```
-scripts/package.sh [--reveal]
+scripts/package.sh [--reveal] [--public]
 ```
 
 The script:
@@ -88,6 +88,14 @@ The script:
 5. Prints the version, signing type and hash.
 
 `--reveal` also shows the zip in Finder. `dist/` is git-ignored.
+
+`--public` builds for a public release such as GitHub Releases:
+
+- the app is signed ad-hoc, even when you have a team ID;
+- the bundle ID becomes `io.github.indisee.Y2x`, or `$Y2X_PUBLIC_BUNDLE_PREFIX.Y2x` if that variable is set;
+- the build fails if the app contains your team ID, your bundle prefix or your home folder path.
+
+Release builds always strip debug symbols, so local file paths don't end up in the binaries.
 
 To release a new version, bump `version` in `manifest.json` and run `scripts/package.sh`.
 
