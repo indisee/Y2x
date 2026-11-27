@@ -6,6 +6,46 @@
     const controllers = new Map(); // HTMLVideoElement -> VideoController
     const closedVideos = new WeakSet(); // videos the user dismissed with ×
 
+    // --- One live copy per page.
+    // Reloading or rebuilding the extension injects this script again into tabs that are already
+    // open, while the old copy's panels (and possibly the old copy itself) stay in the page. So a new
+    // copy tells older ones to shut down, then removes any panels still left — including ones from
+    // older versions, whose stylesheet is gone and which show up as rows of unstyled buttons.
+    const TAKEOVER_EVENT = 'y2x:takeover';
+    const PANEL_SELECTOR = '.video-speed-controller';
+    let observer = null;
+    let stopped = false;
+
+    function shutdown() {
+        if (stopped) return;
+        stopped = true;
+        observer?.disconnect();
+        controllers.forEach((controller) => controller.destroy());
+        controllers.clear();
+        document.removeEventListener(TAKEOVER_EVENT, onTakeover);
+    }
+
+    // Fired by a newer copy. Dispatch is synchronous, so our own announcement is skipped by the flag.
+    let announcing = false;
+    function onTakeover() {
+        if (!announcing) shutdown();
+    }
+
+    // After the extension is reloaded, this copy can't reach it anymore (no storage, no messages).
+    function extensionAlive() {
+        try {
+            return Boolean(browser.runtime && browser.runtime.id);
+        } catch {
+            return false;
+        }
+    }
+
+    announcing = true;
+    document.dispatchEvent(new Event(TAKEOVER_EVENT));
+    announcing = false;
+    document.addEventListener(TAKEOVER_EVENT, onTakeover);
+    document.querySelectorAll(PANEL_SELECTOR).forEach((leftover) => leftover.remove());
+
     // Everything that decides the start speed; kept in sync with storage.
     const state = { rules: [], settings: null, siteSpeeds: {}, sitePositions: {} };
 
@@ -39,6 +79,11 @@
     }
 
     function sync() {
+        if (stopped) return;
+        if (!extensionAlive()) {
+            shutdown();
+            return;
+        }
         for (const [video, controller] of controllers) {
             if (video.isConnected) {
                 controller.ensurePanelAttached();
@@ -96,9 +141,12 @@
         Settings.loadSiteSpeeds().catch(warnAndUse({})),
         Settings.loadSitePositions().catch(warnAndUse({})),
     ]).then(([rules, settings, siteSpeeds, sitePositions]) => {
+        if (stopped) return; // a newer copy took over while storage was loading
         Object.assign(state, { rules, settings, siteSpeeds, sitePositions });
         sync();
-        new MutationObserver(scheduleSync).observe(document.documentElement, {
+        if (stopped) return;
+        observer = new MutationObserver(scheduleSync);
+        observer.observe(document.documentElement, {
             childList: true,
             subtree: true,
         });

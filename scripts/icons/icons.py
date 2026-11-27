@@ -10,7 +10,7 @@ Outputs (into the directory given as the first argument):
   icon-mac.svg      macOS app icon: rounded tile inset 10% with a soft shadow (Apple's Dock template)
   icon-ext.svg      Safari extension icon: rounded tile inset 6%
   icon-ios.svg      iOS app icon: full-bleed square (iOS applies its own mask)
-  toolbar-icon.svg  Safari toolbar button: teal, no text (unreadable at 16px)
+  toolbar-icon.svg  Safari toolbar button: teal + white, no text (unreadable at 16px)
   icon-guides.svg   macOS icon with the grid drawn on top, for checking alignment
 
 Run scripts/icons/make-icons.sh rather than this file directly.
@@ -27,13 +27,17 @@ GAP = 1.5
 VIDEO_H = 10.1             # 16:9-ish
 TOTAL_H = TEXT_CAP + GAP + max(BAR_H) + GAP + VIDEO_H
 
-def video(x0, y0):
-    x1, y1 = x0 + W, y0 + VIDEO_H
+def video_paths(x0, y0):
+    """(frame, triangle) path data for the video rectangle and its play button."""
     r = 1.8
     cx, cy = x0 + W / 2, y0 + VIDEO_H / 2
     tri = f'M{cx-1.9:.2f} {cy-2.7:.2f}v5.4l4.7-2.7Z'
     frame = (f'M{x0+r} {y0}h{W-2*r}a{r} {r} 0 0 1 {r} {r}v{VIDEO_H-2*r}a{r} {r} 0 0 1 -{r} {r}'
              f'h-{W-2*r}a{r} {r} 0 0 1 -{r} -{r}v-{VIDEO_H-2*r}a{r} {r} 0 0 1 {r} -{r}Z')
+    return frame, tri
+
+def video(x0, y0):
+    frame, tri = video_paths(x0, y0)
     return f'<path fill-rule="evenodd" d="{frame}{tri}"/>'
 
 def bars(x0, bottom, dim_opacity):
@@ -87,14 +91,29 @@ def rounded(inset, guides=False):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{DEFS}<g filter="url(#sh)">'
             f'<g transform="translate({inset} {inset}) scale({s})"><g clip-path="url(#r)">{tile(guides)}</g></g></g></svg>')
 
-# Toolbar: colored (teal, same in light and dark), no text — unreadable at 16px. Centered in 16x16.
+# Toolbar: no text (unreadable at 16px), centered in 16x16, same in light and dark.
+# Safari treats a toolbar icon whose pixels are all one colour as a template and tints it (blue when
+# the extension can access the page) — whatever that colour is, and opacity doesn't count as a second
+# colour. So the icon has really different colours: teal frame and middle bar, light teal side bars,
+# white play button.
 TEAL = '#14a3a3'
+TEAL_LIGHT = '#8fd3d3'
+WHITE = '#ffffff'
 def toolbar():
-    body, w, h = composition('.5', with_text=False)
+    bottom = max(BAR_H)
+    rects = []
+    for i, h in enumerate(BAR_H):
+        x = i * (BAR_W + BAR_GAP)
+        fill = TEAL if i == 1 else TEAL_LIGHT
+        rects.append(f'<rect x="{x:.2f}" y="{bottom-h:.2f}" width="{BAR_W}" height="{h}" '
+                     f'rx="{min(1.3, h/2):.2f}" fill="{fill}"/>')
+    frame, tri = video_paths(0, bottom + GAP)
+    body = ''.join(rects) + f'<path d="{frame}" fill="{TEAL}"/><path d="{tri}" fill="{WHITE}"/>'
+    w, h = W, bottom + GAP + VIDEO_H
     k = 15.6 / max(w, h)
     ox, oy = (16 - w * k) / 2, (16 - h * k) / 2
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
-            f'<g transform="translate({ox:.2f} {oy:.2f}) scale({k:.4f})" fill="{TEAL}">{body}</g></svg>\n')
+            f'<g transform="translate({ox:.2f} {oy:.2f}) scale({k:.4f})">{body}</g></svg>\n')
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."

@@ -259,7 +259,7 @@ scripts/icons/make-icons.sh
 - `make-icons.sh` resizes the renders and writes the toolbar button, the extension icons, the macOS and iOS app icons, the picture in the app window, and `docs/icon.png`. Rebuild the app afterwards.
 - `make-icons.sh --preview` only renders into a temp folder and opens it. `master-guides.png` there shows the grid.
 
-The toolbar button is teal on purpose. A one-colour (black) icon would be treated by Safari as a template and tinted grey, or blue while the popup is open.
+The toolbar button has several real colours on purpose (teal, light teal, white). Safari treats an icon whose pixels are all one colour as a template and tints it grey, or blue when the extension can access the page — whatever that colour is; different opacities of one colour still count as one colour.
 
 ## Limitations
 
