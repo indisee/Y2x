@@ -64,7 +64,11 @@ case "$platform" in
         if [[ -n "$team" ]]; then
             args+=(-allowProvisioningUpdates)
         else
-            echo "! No DEVELOPMENT_TEAM in Config/Signing.local.xcconfig — signing ad-hoc." >&2
+            if [[ "${Y2X_ADHOC:-0}" == "1" ]]; then
+                echo "! Ad-hoc signing (Y2X_ADHOC=1)." >&2
+            else
+                echo "! No DEVELOPMENT_TEAM in Config/Signing.local.xcconfig — signing ad-hoc." >&2
+            fi
             echo "  Safari will load it only with Develop → Developer Settings → Allow unsigned extensions." >&2
             args+=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
         fi

@@ -8,8 +8,33 @@ h1 {
     font-size: 22px;
 }
 
-#intro {
-    margin: 6px 0 20px;
+h2 {
+    margin-top: 28px;
+}
+
+h2 + .muted {
+    margin: 4px 0 12px;
+}
+
+.block {
+    display: block;
+}
+
+.toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+    cursor: pointer;
+}
+
+.toggle input {
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+}
+
+.site-speeds {
+    margin: 6px 0 0 24px;
 }
 
 form {
@@ -46,6 +71,10 @@ form button {
     color: var(--danger);
 }
 
-h2 {
-    margin-top: 24px;
+#rules {
+    margin-top: 10px;
+}
+
+#site-positions {
+    margin-left: 0;
 }

@@ -31,7 +31,19 @@ done
 version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$ROOT/Shared (Extension)/Resources/manifest.json")"
 
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+
+# Remove the packaged app once we're done, success or failure. Left in place, it stays registered
+# with macOS and Safari treats it as a second Y2x extension next to your debug build.
+remove_release_app() {
+    [[ -d "$APP" ]] || return 0
+    "$LSREGISTER" -u "$APP" >/dev/null 2>&1 || true
+    rm -rf "$APP"
+}
+trap remove_release_app EXIT
+
 # Clean Release build so nothing stale ends up in the artifact.
+remove_release_app
 rm -rf "$ROOT/build/Build/Products/Release"
 if $public; then
     Y2X_ADHOC=1 Y2X_BUNDLE_ID_PREFIX="${Y2X_PUBLIC_BUNDLE_PREFIX:-io.github.indisee}" \

@@ -4,10 +4,72 @@ body {
 }
 
 header {
+    margin-bottom: 10px;
+}
+
+section + section {
+    margin-top: 14px;
+}
+
+/* Full-width start-speed picker. */
+.speed-choice {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 12px;
+    margin-top: 6px;
+}
+
+.speed-choice button {
+    flex: 1;
+    padding: 5px 0;
+    text-align: center;
+}
+
+.toggle.remember {
+    margin-top: 8px;
+}
+
+/* Panel position: narrower fields so preview + fields fit the 300px popup. */
+.popup-position {
+    margin-top: 6px;
+    gap: 12px;
+}
+
+.popup-position .offset-label {
+    width: 66px;
+}
+
+.popup-position .offsets input {
+    width: 48px;
+}
+
+.position-note {
+    margin: 6px 0 0;
+    font-size: 12px;
+}
+
+.position-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.position-actions button {
+    flex: 1;
+    font: inherit;
+    font-size: 12px;
+    padding: 5px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.position-actions button#save-site-position {
+    background: var(--accent);
+    color: #fff;
 }
 
 header h1 {

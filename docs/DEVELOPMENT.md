@@ -10,10 +10,11 @@ Technical details for building, packaging and changing Y2x. For the short versio
 - [Packaging](#packaging)
 - [Checks](#checks)
 - [Manual testing](#manual-testing)
-- [How exclusions work](#how-exclusions-work)
+- [Start speed and exclusions](#start-speed-and-exclusions)
 - [Project layout](#project-layout)
 - [How the code works](#how-the-code-works)
 - [Adding files to the extension](#adding-files-to-the-extension)
+- [Icons](#icons)
 - [Limitations](#limitations)
 
 ## Requirements
@@ -64,7 +65,7 @@ Every build runs `scripts/lint.sh` first. The app version is taken from `version
 
 After `permissions` in `manifest.json` change, Safari may ask for website access again.
 
-If both a build in `build/` and a copy in `/Applications` exist, Safari may list the extension twice. Delete one of them, for example with `scripts/build.sh clean`.
+Keep only one copy of Y2x on your Mac. Each Y2x.app that macOS knows about brings its own extension. A debug build (`<your prefix>.Y2x`) and a public release (`io.github.indisee.Y2x`) have different bundle IDs, so Safari treats them as two separate extensions. If both are on, every video gets two panels, and each copy keeps its own exclusions. For your own use, run `scripts/build.sh mac --run` and don't install the release zip alongside it.
 
 ## Building without a developer account
 
@@ -86,6 +87,7 @@ The script:
 3. Zips the app with `ditto` (which keeps the signature intact) into `dist/Y2x-<version>-macOS.zip`.
 4. Writes a `.sha256` file next to the zip.
 5. Prints the version, signing type and hash.
+6. Deletes the built app and unregisters it from macOS, so only the zip is left. Otherwise Safari would pick it up as a second Y2x next to your debug build.
 
 `--reveal` also shows the zip in Finder. `dist/` is git-ignored.
 
@@ -131,12 +133,26 @@ printf '#!/bin/sh\nexec scripts/lint.sh\n' > .git/hooks/pre-commit && chmod +x .
 
 [Test/index.html](../Test/index.html) is a page with a single video. Put any clip next to it as `Test/test.mov`; video files in `Test/` are git-ignored. Then open the page in Safari with the extension enabled.
 
-## How exclusions work
+## Start speed and exclusions
+
+Which speed a video starts at, in order:
+
+1. **Page excluded** → no automatic speed; the video keeps whatever speed the site gives it.
+2. **"Remember the last speed on each site" is on and the site has a remembered speed** → that speed.
+3. Otherwise → the **start speed** chosen in the popup or on the settings page (1.5x by default).
+
+Per-site memory:
+
+- The memory is keyed by host without `www.`, so `m.youtube.com` and `youtube.com` are remembered separately.
+- Only speeds picked on Y2x's panel are remembered. Changes made with the site's own speed menu are not.
+- The setting is in the toolbar popup and on the settings page. Turning it off stops using the remembered speeds but keeps them. "Forget" on the settings page clears them.
+
+Exclusion rules:
 
 - **Site rule**: covers the domain and all of its subdomains, and ignores a leading `www.`. `youtube.com` also covers `m.youtube.com`.
 - **Page rule**: covers one exact address, query string included, `#fragment` ignored. Use it to exclude one YouTube video, for example.
 - An exclusion only turns off the automatic speed. The speed panel stays.
-- Changes apply immediately to open tabs. A video that was sped up automatically goes back to 1x when its page becomes excluded.
+- Changes to exclusions and settings apply immediately to open tabs, but only to videos still at the speed Y2x set automatically. A video that was sped up automatically goes back to 1x when its page becomes excluded.
 - The rule is checked when a video starts playing, so navigation on single-page sites like YouTube is handled.
 
 ## Project layout
@@ -147,36 +163,64 @@ Shared (Extension)/Resources/      the web extension (Manifest V3)
 ├── _locales/en/messages.json      name and description
 ├── images/                        icons; toolbar-icon.svg is the toolbar button
 ├── lib/                           shared by the content script, popup and options page
-│   ├── config.js                  speed presets, default speed, storage key
+│   ├── config.js                  speed presets, default start speed, storage keys
 │   ├── rules.js                   exclusion rules: URL matching and storage
+│   ├── settings.js                start speed, per-site memory, start-speed resolution
+│   ├── speed-picker.js            start-speed buttons (popup and options page)
+│   ├── position-picker.js         panel corner + offsets control (popup and options page)
 │   ├── rule-list.js               renders the exclusion list (options page)
 │   └── ui.css                     shared styles, light and dark
 ├── content/                       content script, injected into every page
-│   ├── speed-panel.js             panel DOM only
+│   ├── speed-panel.js             panel DOM and its styles (in a shadow root)
 │   ├── video-controller.js        speed logic for one <video>
-│   ├── main.js                    finds videos, MutationObserver, reacts to rule changes
-│   └── content.css
+│   └── main.js                    finds videos, MutationObserver, reacts to rule changes
 ├── popup/                         toolbar popup
 └── options/                       settings page
 Shared (Extension)/SafariWebExtensionHandler.swift   native side (unused, Xcode template)
 Shared (App)/                      container app: shows whether the extension is on
 iOS (App)/, macOS (App)/           platform-specific app parts
 Config/                            signing and bundle ID (xcconfig)
-scripts/                           build.sh, package.sh, lint.sh
+scripts/                           build.sh, package.sh, lint.sh; icons/ generates every icon
 docs/                              this file, screenshot
 Test/                              manual test page
 ```
 
 ## How the code works
 
-- All JS files are classic scripts, not ES modules, because manifest content scripts cannot be modules. Each file adds its part to a shared `globalThis.Y2x` object, so load order matters: `config` → `rules` → the rest. Content scripts run in an isolated world and don't clash with the page's globals.
-- Exclusions are stored in `browser.storage.local` under the key `exclusions`, as an array of `{ type: 'domain' | 'page', value, addedAt }`. The popup and options page write to it; the content script listens to `storage.onChanged`.
+- All JS files are classic scripts, not ES modules, because manifest content scripts cannot be modules. Each file adds its part to a shared `globalThis.Y2x` object, so load order matters: `config` → `rules` → `settings` → the rest. Content scripts run in an isolated world and don't clash with the page's globals.
+- Everything is stored in `browser.storage.local`. The popup and options page write; the content script listens to `storage.onChanged`.
+
+  | Key | Value |
+  |---|---|
+  | `exclusions` | `[{ type: 'domain' \| 'page', value, addedAt }]` |
+  | `settings` | `{ defaultSpeed, rememberSiteSpeed, panelCorner, panelOffsetX, panelOffsetY }` |
+  | `siteSpeeds` | `{ [host]: speed }` |
+  | `sitePositions` | `{ [host]: { corner, x, y } }` |
 - `main.js` uses one `MutationObserver` per page instead of one per video. After a 50 ms debounce it finds new videos, drops controllers for removed ones, and re-attaches the panel if the site's player removed it. The debounce uses `setTimeout` rather than `requestAnimationFrame`, because rAF doesn't fire in background tabs where videos may autoplay.
+- The panel renders in a closed shadow root with its own `<style>`. There's no content stylesheet in the manifest: Safari could apply it after the script ran, so the buttons briefly showed unstyled, and a site's CSS (e.g. YouTube's button rules) could restyle them.
+- The panel goes into the video's parent element, except on players listed in `PLAYER_CONTAINERS` in `video-controller.js`. On YouTube it goes into `.html5-video-player`: the video's own parent there has `z-index: 10`, while YouTube's top and bottom control bars (`z-index` 58–59) would otherwise sit above the panel and take its clicks. Add a selector there for any other player with the same problem.
+- Panel position: the site's own saved position if it has one (`sitePositions`), else the default (`settings.panelCorner/panelOffsetX/panelOffsetY`). Applied as inline `top`/`bottom`/`left`/`right`, and updated live in open tabs.
+- In the popup, position edits are only a preview: the popup sends `{ type: 'y2x:previewPanelPosition', position }` to the current tab with `tabs.sendMessage`, and that tab's content script shows it until the page reloads or a position is saved. **Save for <site>** writes `sitePositions[site]`. **Save as default** writes the default and removes the current site's own position, so the site follows the default too. The settings page edits the default directly and can forget all per-site positions.
 - A speed the browser rejects is logged and ignored. Chromium, for example, throws above 16x; Safari accepts 50x.
 
 ## Adding files to the extension
 
 The folders `lib/`, `content/`, `popup/`, `options/`, `images/` and `_locales/` are attached to the extension targets as whole folders, so a new file inside them is bundled automatically. A new folder, or a new file at the root of `Resources/`, has to be added to both extension targets in Xcode (File Inspector → Target Membership). Add a folder as a folder reference so its path structure is kept.
+
+## Icons
+
+Every icon is generated from one script, so they always match:
+
+```bash
+scripts/icons/make-icons.sh
+```
+
+- [scripts/icons/icons.py](../scripts/icons/icons.py) draws the artwork as SVG. Change colours, proportions or the `x1.5` label there. Everything is on one grid: text, bars and video share a left edge, the digits are as tall as the tallest bar, and the composition is square, so margins are equal on every side.
+- [scripts/icons/render.swift](../scripts/icons/render.swift) renders the SVGs with WebKit.
+- `make-icons.sh` resizes the renders and writes the toolbar button, the extension icons, the macOS and iOS app icons, the picture in the app window, and `docs/icon.png`. Rebuild the app afterwards.
+- `make-icons.sh --preview` only renders into a temp folder and opens it. `master-guides.png` there shows the grid.
+
+The toolbar button is teal on purpose. A one-colour (black) icon would be treated by Safari as a template and tinted grey, or blue while the popup is open.
 
 ## Limitations
 

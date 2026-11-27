@@ -7,13 +7,37 @@
     <link rel="stylesheet" href="popup.css">
     <script src="../lib/config.js" defer></script>
     <script src="../lib/rules.js" defer></script>
+    <script src="../lib/settings.js" defer></script>
+    <script src="../lib/speed-picker.js" defer></script>
+    <script src="../lib/position-picker.js" defer></script>
     <script src="popup.js" defer></script>
 </head>
 <body>
     <header>
         <h1>Y2x</h1>
-        <span class="muted" id="default-speed"></span>
     </header>
+
+    <section>
+        <h2>Default start speed</h2>
+        <div id="speed-choice" class="speed-choice"></div>
+        <label class="toggle remember">
+            <input type="checkbox" id="remember-site-speed">
+            <span>Remember the last speed on each site</span>
+        </label>
+    </section>
+
+    <section id="position-section">
+        <h2>Panel position</h2>
+        <div id="position-picker" class="popup-position"></div>
+        <p class="position-note muted">
+            <span id="position-note"></span>
+            <button type="button" class="link" id="use-default-position" hidden>Use default</button>
+        </p>
+        <div id="position-actions" class="position-actions" hidden>
+            <button type="button" id="save-site-position"></button>
+            <button type="button" id="save-default-position">Save as default</button>
+        </div>
+    </section>
 
     <section id="current">
         <div class="section-head">
@@ -34,7 +58,7 @@
     </section>
 
     <footer class="popup-footer">
-        <button type="button" class="link" id="manage">All exclusions…</button>
+        <button type="button" class="link" id="manage">Settings…</button>
         <span class="signature">S.M.</span>
     </footer>
 </body>

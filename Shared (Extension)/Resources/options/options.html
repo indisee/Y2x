@@ -3,17 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Y2x — Exclusions</title>
+    <title>Y2x — Settings</title>
     <link rel="stylesheet" href="../lib/ui.css">
     <link rel="stylesheet" href="options.css">
     <script src="../lib/config.js" defer></script>
     <script src="../lib/rules.js" defer></script>
+    <script src="../lib/settings.js" defer></script>
+    <script src="../lib/speed-picker.js" defer></script>
+    <script src="../lib/position-picker.js" defer></script>
     <script src="../lib/rule-list.js" defer></script>
     <script src="options.js" defer></script>
 </head>
 <body>
     <main>
-        <h1>Y2x exclusions</h1>
+        <h1>Y2x settings</h1>
+
+        <h2>Default start speed</h2>
+        <p class="muted">Every video starts at this speed, unless its page is excluded below.</p>
+        <div id="speed-choice"></div>
+
+        <label class="toggle">
+            <input type="checkbox" id="remember-site-speed">
+            <span>
+                Remember the last speed on each site
+                <span class="muted block">The speed you pick on a video's panel becomes that site's start speed.</span>
+            </span>
+        </label>
+        <p id="site-speeds" class="site-speeds muted" hidden>
+            <span id="site-speeds-text"></span>
+            <button type="button" class="link" id="forget-site-speeds">Forget</button>
+        </p>
+
+        <h2>Default panel position</h2>
+        <p class="muted">Where the speed buttons sit inside videos on every site. Click a corner, then set the distance from its edges. To give one site its own position, use the toolbar popup on that site.</p>
+        <div id="position-picker"></div>
+        <p id="site-positions" class="site-speeds muted" hidden>
+            <span id="site-positions-text"></span>
+            <button type="button" class="link" id="forget-site-positions">Forget</button>
+        </p>
+
+        <h2>Exclusions <span id="count"></span></h2>
         <p class="muted" id="intro"></p>
 
         <form id="add-form" autocomplete="off">
@@ -26,7 +55,6 @@
         </form>
         <p id="add-error" class="error" hidden></p>
 
-        <h2>Excluded <span id="count"></span></h2>
         <div id="rules"></div>
 
         <footer class="signature">S.M.</footer>
